@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Unity.Mathematics;
 using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime;
@@ -11,47 +12,51 @@ public class Slime : MonoBehaviour
     public float moveSpeed;
     public float rotationSpeed = 180f;
     private float _moveDirection;
-    public InputActionReference jump;
     public Animator animator;
 
     public InputActionReference move;
     public InputActionReference eat;
-    public float jumpPower = 10f;
-    public float health = 100;
+    public float health = 5;
     public eatScript eatScript;
     public Rigidbody2D rigidbody2D;
     public bool knock = false;
     public float _dir;
+    public deathScript deathScript;
+    public float eatCd = 0f;
+    public float Spd = 1;
 
 
-    public int jumpT =  1;
     void Start()
     {
         
     }
 
     // Update is called once per frame
+    
     void Update()
     
     {
 
-        animator.SetFloat("VelocityY", rb.linearVelocityY);
+
 
         if (eat.action.WasPressedThisFrame())
         {
+            if(eatCd <= 0)
+            {
             animator.SetTrigger("eat");
-            eatScript.attack();
-
+            eatScript.attack();   
+            animator.SetBool("IsEating",true);
+            eatCd =0.4f;            
+            }
+        }
+        eatCd -= Time.deltaTime * Spd;
+        if(eatCd <= 0)
+        {
+            animator.SetBool("IsEating",false);
         }
 
         _moveDirection = move.action.ReadValue<Vector2>().x;
-        if(jump.action.WasPressedThisFrame() && jumpT != 0)
-        {
-            rb.linearVelocity = new Vector2(rb.linearVelocityX, jumpPower);
-            jumpT -= 1;
-             setJumpState();
  
-        }   
          }
 
     private void FixedUpdate()
@@ -84,59 +89,21 @@ public class Slime : MonoBehaviour
             transform.rotation = Quaternion.Euler(transform.rotation.x,0,transform.rotation.z);
 
         }
-  
         
-
-        if(health == 0)
-            {
-                animator.SetBool("IsDead", true);
-                Time.timeScale = 0f;
-
-
-            }
-        
-
-        
-
-        
-        else
-        {
             animator.SetFloat("speed",Mathf.Abs(rb.linearVelocityX));
 
-        }
+
+
 
 
     }
-    public void setJumpState(){
-        animator.SetTrigger("IsJumping");
-    }
-    public void touchGrass()
-    {
-        jumpT = 1;
-        animator.SetTrigger("IsTouchGround");
-    }
-    public void notTouchingGrass()
-    {
-        // animator.SetBool("IsTouchGround",false);
-            //         float Direction = move.action.ReadValue<Vector2>().x;
-            // Debug.Log(Direction);
-            // if(Direction >= 0)
-            // {
-            //     transform.rotation = Quaternion.Euler(transform.rotation.x,transform.rotation.y,transform.rotation.z+Direction*Time.deltaTime*10);
-            // }
-            // else
-            // {
-            // transform.rotation = Quaternion.Euler(transform.rotation.x,transform.rotation.y,transform.rotation.z-Direction*Time.deltaTime*10);
-
-            // }
-
  
-            
-        
-    }
     void LateUpdate()
     {
-                animator.SetBool("IsTouchGround",false);
+
+
+
+
 
     }
     public void knockSet(float dir)
